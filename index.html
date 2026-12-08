@@ -18,8 +18,6 @@
 <style>@media (display-mode: standalone), (display-mode: fullscreen) {html{background:#0f172a;padding:env(safe-area-inset-top,0px) env(safe-area-inset-right,0px) env(safe-area-inset-bottom,0px) env(safe-area-inset-left,0px)}}</style>
 <!-- pwa-home-screen -->/
 
-
-
     <style>
         /* ==========================================================================
            100% OFFLINE CSS SYSTEM - DÀNH RIÊNG CHO WORD FORM 9 BY NMC
@@ -879,6 +877,8 @@
         .entry-card details > summary { cursor:pointer; font-weight:800; color:#6ee7b7; }
         .de-title { margin:22px 0 10px 0; font-size:1.05rem; font-weight:800; color:#6ee7b7; }
         @media (max-width: 768px) { .sentence-display { font-size: 1.18rem; } .opt-btn { font-size: 1rem; } }
+        .rd-passage { display:block; font-size:0.95rem; font-weight:400; line-height:1.65; text-align:left; color:var(--text-main); background:rgba(255,255,255,0.06); border-left:3px solid var(--primary); border-radius:10px; padding:10px 14px; margin:0 0 14px; max-height:46vh; overflow-y:auto; }
+        .rd-passage b.hl { color:var(--accent); }
     </style>
 </head>
 <body>
@@ -1629,7 +1629,13 @@
                 .replace(/[^a-z0-9À-ɏ\s']/g, " ")
                 .replace(/\s+/g, " ").trim();
         }
-        function rich(s) { return escHtml(s).replace(/\*\*(.+?)\*\*/g, '<b class="hl">$1</b>'); }
+        function richLine(s) { return escHtml(s).replace(/\*\*(.+?)\*\*/g, '<b class="hl">$1</b>'); }
+        // Câu có đoạn văn (bài đọc): phần trước dòng trống cuối cùng hiển thị thành khung đoạn văn
+        function rich(s) {
+            const t = String(s == null ? "" : s), k = t.lastIndexOf("\n\n");
+            if (k > 0) return '<div class="rd-passage">' + richLine(t.slice(0, k)).replace(/\n/g, "<br>") + '</div>' + richLine(t.slice(k + 2));
+            return richLine(t);
+        }
         function plain(s) { return String(s == null ? "" : s).replace(/\*\*/g, ""); }
         function optText(q, letter) {
             const i = OPT_LETTERS.indexOf(letterOf(letter));
